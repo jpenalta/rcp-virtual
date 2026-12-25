@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de RCP con DEA</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="vista"></div>
+<button id="sair">Saír</button>
+<p id="axuda">Arrastra para mirar · WASD ou frechas para moverte · Preme nos obxectos · Barra espazadora para comprimir · Mantén premida a cara para ventilar</p>
+<main>
+  <section class="inicio">
+    <h1>Simulador de RCP con DEA</h1>
+    <p>Practica o soporte vital básico completo: seguridade, aviso ao 112, 30 compresións e 2 ventilacións, e uso do desfibrilador.</p>
+    <label for="alumno">Nome ou alcume</label>
+    <input id="alumno" maxlength="40" autocomplete="off">
+    <div class="accions">
+      <button id="vr" class="principal" disabled>Entrar en realidade virtual</button>
+      <button id="ordenador">Probar no ordenador</button>
+    </div>
+    <label class="liña"><input type="checkbox" id="voz" checked> Ler as instrucións en voz alta</label>
+    <p id="estado" role="status">Comprobando as gafas…</p>
+  </section>
+  <section id="historial" hidden>
+    <h2>Resultados neste dispositivo</h2>
+    <div class="táboa"><table>
+      <thead><tr><th>Data</th><th>Nome</th><th>Nivel</th><th>Modo</th><th>Nota</th><th>Prof. media</th><th>Ritmo</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table></div>
+    <div class="accions"><button id="csv">Descargar CSV</button><button id="borra">Borrar resultados</button></div>
+  </section>
+  <p class="nota">Ferramenta de adestramento baseada nas guías ERC 2025. Non substitúe un curso con instrutor nin un manequín homologado. Nunha emerxencia real, chama ao 112.</p>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

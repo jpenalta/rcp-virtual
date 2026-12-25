@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="gl"><meta charset="utf-8"><title>Probas</title><body style="font:16px monospace"><script type="module">
+import { DetectorCompresions, ritmo } from '../js/compresions.js';
+import { avalia, datosBaleiros } from '../js/avaliacion.js';
+let mal = 0; const saida = [];
+const proba = (n, ok, extra = '') => { if (!ok) mal++; saida.push((ok ? 'OK   ' : 'FALLA ') + n + ' ' + extra); };
+const preto = (a, b, e) => Math.abs(a - b) <= e;
+// Simula compresións sinusoidais a 72 Hz, con ruído de seguimento.
+function corre({ n = 30, bpm = 110, prof = 0.055, residuo = 0, base = 0.9, quieto = 1, ruido = 0.001, desde = 0 }) {
+  const c = [], d = new DetectorCompresions(x => c.push(x)), r = () => (Math.random() - 0.5) * 2 * ruido; let t = 0;
+  for (; t < 0.3 && desde; t += 1 / 72) d.actualiza(t, base + desde * (1 - t / 0.3) + r());
+  const t1 = t + quieto; for (; t < t1; t += 1 / 72) d.actualiza(t, base + r());
+  const t0 = t, dur = n * 60 / bpm;
+  for (; t < t0 + dur; t += 1 / 72) {
+    const f = (t - t0) * bpm / 60, alto = f < 0.5 ? 0 : residuo;
+    d.actualiza(t, base - alto - (prof - alto) * (0.5 - 0.5 * Math.cos(2 * Math.PI * f)) + r());
+  }
+  for (const f = t + 0.5; t < f; t += 1 / 72) d.actualiza(t, base + r());
+  return c;
+}
+const media = (c, k) => c.reduce((a, x) => a + x[k], 0) / c.length;
+let c = corre({}); proba('conta 30', c.length === 30, c.length); proba('profundidade 5,5 cm', preto(media(c, 'prof'), 0.055, 0.0015), media(c, 'prof')); proba('ritmo 110', preto(ritmo(c), 110, 3), ritmo(c)); proba('recuperación', media(c, 'residuo') < 0.003);
+c = corre({ prof: 0.035 }); proba('detecta pouca profundidade', c.length === 30 && preto(media(c, 'prof'), 0.035, 0.0015));
+c = corre({ residuo: 0.02 }); proba('detecta recuperación incompleta', preto(c[10].residuo, 0.02, 0.002), c[10].residuo);
+c = corre({ bpm: 140 }); proba('ritmo 140', c.length === 30 && preto(ritmo(c), 140, 4), ritmo(c));
+c = corre({ quieto: 0, desde: 0.1 }); proba('sen parar antes: perde 1 como máximo, sen inventar', c.length >= 28 && c.length <= 30 && c.every(x => x.prof < 0.06), c.length);
+c = corre({ n: 0, quieto: 5, ruido: 0.003 }); proba('mans quietas: 0 compresións', c.length === 0);
+const d = datosBaleiros(); proba('sen facer nada = 0 puntos', avalia(d).total === 0, avalia(d).total);
+let t = 20; for (let k = 0; k < 6; k++) { for (let i = 0; i < 30; i++) { d.comps.push({ t, prof: 0.055, residuo: 0, desvio: 0.01 }); t += 60 / 110; } t += 5; if (k < 5) d.pausas.push(5.5); d.vents.push({ dur: 1 }, { dur: 1 }); }
+d.feitos = { seguridade: 1, consciencia: 3, aviso: 6, respiracion: 10 }; d.orde = Object.keys(d.feitos);
+Object.assign(d, { tRespiracion: 7, respiracionOk: true, parchesOk: true, tDescarga: 60, tReanudar: 2 });
+proba('caso perfecto = 100', avalia(d).total === 100, avalia(d).total);
+d.comps.forEach(x => { x.prof = 0.03; }); proba('superficial perde os 15 de profundidade', avalia(d).total === 85, avalia(d).total);
+document.body.innerText = saida.join('\n') + `\n\n${mal ? mal + ' FALLAN' : 'TODO BEN'}`;
+</script></body></html>
