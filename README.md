@@ -2,7 +2,11 @@
 
 Aplicación WebXR en galego para practicar o soporte vital básico con desfibrilador (un reanimador, vítima adulta), pensada para FP sanitaria.
 
-## Poñela en marcha
+**Usala xa:** https://jpenalta.github.io/rcp-virtual/ (nas gafas ou no ordenador)
+
+Cada `git push` a `main` publica a nova versión automaticamente.
+
+## Poñela en marcha en local
 
 1. No ordenador: `python3 servidor.py`
 2. Nas Quest 2, na mesma wifi, abre o Navegador e entra no enderezo que aparece no terminal (`https://…:8443`).
@@ -10,8 +14,6 @@ Aplicación WebXR en galego para practicar o soporte vital básico con desfibril
 4. Preme **Entrar en realidade virtual** e acepta o permiso de seguimento das mans.
 
 Tamén se proba sen gafas, en `https://localhost:8443`, con **Probar no ordenador**.
-
-Para usala sen este ordenador, sube o contido de `app/` a calquera aloxamento web con HTTPS. Non hai nada que compilar.
 
 ## Modos
 
